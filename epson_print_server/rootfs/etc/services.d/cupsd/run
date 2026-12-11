@@ -1,0 +1,4 @@
+#!/usr/bin/with-contenv bash
+# CUPS starts after Avahi is up, so the printer is advertised right away.
+until avahi-daemon -c 2>/dev/null; do sleep 0.5; done
+exec cupsd -f

@@ -1,0 +1,3 @@
+#!/usr/bin/with-contenv bash
+# System D-Bus: Avahi and CUPS talk over it.
+exec dbus-daemon --system --nofork --nopidfile

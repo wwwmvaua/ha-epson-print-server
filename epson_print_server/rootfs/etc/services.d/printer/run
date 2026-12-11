@@ -1,0 +1,5 @@
+#!/usr/bin/with-contenv bash
+# One-time printer setup once CUPS answers, then stay idle.
+until lpstat -r >/dev/null 2>&1; do sleep 1; done
+/usr/local/bin/setup-printer.sh || echo "[printer] setup failed, will retry on next start"
+exec sleep infinity

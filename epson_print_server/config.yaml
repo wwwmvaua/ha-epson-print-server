@@ -1,0 +1,28 @@
+name: Epson Print Server
+version: "1.0.0"
+slug: epson_print_server
+description: >-
+  Сервер друку для USB-принтера Epson (L3101/L3110 і подібні):
+  друк з телефонів (Mopria, AirPrint) і комп'ютерів у домашній мережі.
+url: https://github.com/wwwmvaua/ha-epson-print-server
+arch:
+  - aarch64
+  - amd64
+startup: services
+boot: auto
+init: false
+# mDNS (знаходження принтера телефонами) і порт 631 мають бути в мережі хоста
+host_network: true
+usb: true
+apparmor: false
+watchdog: tcp://[HOST]:631
+options:
+  printer_name: Epson_L3101
+  printer_info: Epson L3101
+  location: Home
+  page_size: A4
+schema:
+  printer_name: match(^[A-Za-z0-9_-]{1,64}$)
+  printer_info: str
+  location: str
+  page_size: list(A4|Letter)

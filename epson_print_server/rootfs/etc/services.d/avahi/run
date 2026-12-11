@@ -1,0 +1,5 @@
+#!/usr/bin/with-contenv bash
+# mDNS responder: makes the printer visible to phones.
+until [ -S /run/dbus/system_bus_socket ]; do sleep 0.5; done
+rm -f /run/avahi-daemon/pid
+exec avahi-daemon --no-chroot --no-rlimits --no-drop-root -f /etc/avahi/avahi-daemon.conf
