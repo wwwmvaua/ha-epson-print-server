@@ -1,6 +1,6 @@
 #!/usr/bin/with-contenv bashio
 # Add (or refresh) the USB Epson printer in CUPS. Safe to run on every start.
-set -u
+# (no "set -u": bashio itself uses unset variables)
 
 NAME="$(bashio::config 'printer_name')"
 INFO="$(bashio::config 'printer_info')"
