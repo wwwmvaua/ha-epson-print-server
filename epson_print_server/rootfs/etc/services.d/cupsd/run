@@ -1,4 +1,10 @@
 #!/usr/bin/with-contenv bash
-# CUPS starts after Avahi is up, so the printer is advertised right away.
-until avahi-daemon -c 2>/dev/null; do sleep 0.5; done
+# Start CUPS once Avahi is on D-Bus (so the printer is advertised right away);
+# do not wait longer than 30 s.
+for _ in $(seq 1 60); do
+    dbus-send --system --print-reply --dest=org.freedesktop.Avahi / \
+        org.freedesktop.Avahi.Server.GetState >/dev/null 2>&1 && break
+    sleep 0.5
+done
+echo "[cupsd] starting"
 exec cupsd -f
