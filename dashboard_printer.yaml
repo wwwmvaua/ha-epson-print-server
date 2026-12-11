@@ -1,0 +1,109 @@
+# Вкладка «Принтер» для дашборду Home Assistant (вигляд «Секції»).
+# Дашборд → ✏ → ⋮ → «Редактор коду» → додайте цей вигляд у список `views:`.
+# Потрібна надбудова Epson Print Server 1.1+ і MQTT (Mosquitto).
+title: Принтер
+path: printer
+icon: mdi:printer
+type: sections
+max_columns: 2
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: Epson L3101
+        icon: mdi:printer
+      - type: markdown
+        content: |
+          {% set st = states('sensor.epson_l3101_status') %}
+          {% set msg = states('sensor.epson_l3101_message') %}
+          {% set usb = is_state('binary_sensor.epson_l3101_usb', 'on') %}
+          {% set kind = 'error' if (st == 'Зупинений' or not usb) else ('warning' if msg not in ['—', 'unknown', 'unavailable'] else ('info' if st == 'Друкує' else 'success')) %}
+          {% set title = 'Принтер вимкнений або не підключений' if not usb else st %}
+          <ha-alert alert-type="{{ kind }}" title="{{ title }}">{% if not usb %}Увімкніть принтер і перевірте USB-кабель до Home Assistant.{% elif msg not in ['—', 'unknown', 'unavailable'] %}{{ msg }}{% if st == 'Зупинений' %} — усуньте причину (папір, кришка) і натисніть «Відновити принтер».{% endif %}{% elif st == 'Друкує' %}Іде друк, у черзі: {{ states('sensor.epson_l3101_queue') }}.{% else %}Можна друкувати з телефона й комп'ютера.{% endif %}</ha-alert>
+      - type: tile
+        entity: sensor.epson_l3101_queue
+        name: Черга
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.epson_l3101_jobs_total
+        name: Надруковано
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.epson_l3101_last_job
+        name: Останнє завдання
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.epson_l3101_last_job_time
+        name: Коли
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.epson_l3101_usb
+        name: USB
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.epson_l3101_problem
+        name: Проблема
+        grid_options:
+          columns: 6
+      - type: button
+        name: Відновити принтер
+        icon: mdi:play-circle-outline
+        grid_options:
+          columns: 6
+          rows: 2
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.epson_l3101_resume
+      - type: button
+        name: Скасувати всі завдання
+        icon: mdi:cancel
+        grid_options:
+          columns: 6
+          rows: 2
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.epson_l3101_cancel_all
+          confirmation:
+            text: Скасувати всі завдання в черзі друку?
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Історія
+        icon: mdi:history
+      - type: history-graph
+        title: Стан принтера (доба)
+        hours_to_show: 24
+        entities:
+          - entity: sensor.epson_l3101_status
+            name: Стан
+          - entity: binary_sensor.epson_l3101_problem
+            name: Проблема
+      - type: logbook
+        title: Завдання
+        hours_to_show: 72
+        entities:
+          - sensor.epson_l3101_last_job
+      - type: heading
+        heading: Як друкувати
+        icon: mdi:help-circle-outline
+      - type: markdown
+        content: |
+          **Телефон (Android):** застосунок «Друк» → виберіть **Epson L3101 @ epson-printer**
+          (служба друку **Mopria Print Service** має бути увімкнена).
+
+          **iPhone:** «Поділитися» → «Друк» → **Epson L3101 @ epson-printer** (AirPrint).
+
+          **Комп'ютер:** принтер **Epson L3101 @ epson-printer**.
+
+          Вдома: [черга друку](http://192.168.2.59:631/jobs?which_jobs=all) ·
+          [сторінка принтера](http://192.168.2.59:631/printers/Epson_L3101)
