@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.3
+- Діагностика запуску CUPS (cupsd -t, LogLevel info), прибрано JobSheets.
+
 ## 1.0.2
 - Журнал CUPS виводиться в журнал надбудови; прибрано порожній PageLogFormat; надійніше очікування Avahi.
 

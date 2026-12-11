@@ -6,5 +6,6 @@ for _ in $(seq 1 60); do
         org.freedesktop.Avahi.Server.GetState >/dev/null 2>&1 && break
     sleep 0.5
 done
+echo "[cupsd] config check:"; cupsd -t 2>&1 | sed "s/^/[cupsd] /"
 echo "[cupsd] starting"
 exec cupsd -f
