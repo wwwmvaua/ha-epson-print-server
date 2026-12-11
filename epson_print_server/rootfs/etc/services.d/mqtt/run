@@ -1,0 +1,4 @@
+#!/usr/bin/with-contenv bash
+# Printer sensors for Home Assistant (MQTT). Starts once CUPS answers.
+until lpstat -r 2>/dev/null | grep -q "is running"; do sleep 1; done
+exec /usr/local/bin/mqtt-bridge.sh

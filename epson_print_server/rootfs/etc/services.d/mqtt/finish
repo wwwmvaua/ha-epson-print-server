@@ -1,0 +1,7 @@
+#!/usr/bin/with-contenv bash
+# Mark the printer entities unavailable in Home Assistant when the add-on stops.
+[ -f /run/mqtt.env ] || exit 0
+# shellcheck disable=SC1091
+. /run/mqtt.env
+mosquitto_pub -h "${MQTT_HOST}" -p "${MQTT_PORT}" -u "${MQTT_USER}" -P "${MQTT_PASS}" \
+    -i epson_l3101_finish -r -t epson_print_server/availability -m offline 2>/dev/null || true
