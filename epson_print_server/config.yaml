@@ -1,5 +1,5 @@
 name: Epson Print Server
-version: "1.1.0"
+version: "1.1.1"
 slug: epson_print_server
 description: >-
   Сервер друку для USB-принтера Epson (L3101/L3110 і подібні):

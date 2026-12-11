@@ -2,9 +2,13 @@
 # Printer state -> Home Assistant (MQTT discovery), and buttons -> CUPS.
 # Uses the MQTT broker Home Assistant provides (Mosquitto add-on).
 
+# bashio turns on errexit/pipefail/nounset; this loop expects "failing" commands
+# (grep -c with no match, lpstat with no jobs), so switch them off.
+set +o errexit +o pipefail +o nounset
+
 PRINTER="$(bashio::config 'printer_name')"
 INFO="$(bashio::config 'printer_info')"
-VERSION="$(bashio::addon.version)"
+VERSION="$(bashio::app.version 2>/dev/null || bashio::addon.version)"
 
 if ! bashio::services.available "mqtt"; then
     bashio::log.info "MQTT is not available: printer sensors in Home Assistant are off"
